@@ -18,7 +18,7 @@ query = urllib.parse.urlencode({
 tab = k.open("https://hn.algolia.com/api/v1/search?" + query)
 try:
     tab.wait(text="hits")
-    data = json.loads(tab.text(max_chars=400000))
+    data = json.loads(tab.text(max_chars=60000))
 finally:
     tab.close()
 

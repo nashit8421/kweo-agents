@@ -7,7 +7,7 @@ A small Python agent: the Hacker News front page ranked by points, with links an
 | | |
 |---|---|
 | **Sites** (enforced) | `hn.algolia.com`, `news.ycombinator.com` |
-| **Permissions** | open and read pages |
+| **Permissions** | open and read pages; click and type |
 | **Runs as** | Python (kweo’s contained Python, with its own kweo key) |
 | **Schedule** | when you run it |
 
@@ -24,7 +24,7 @@ A small Python agent: the Hacker News front page ranked by points, with links an
 
 ## A Python agent
 
-`main.py` runs in kweo's contained Python with the kweo library and this agent's own key, so `kweo.connect()` can open pages only on its sites. It opens Algolia's public HN API (`hn.algolia.com`) as a page and reads the JSON. `news.ycombinator.com` is listed because the links it hands back point there. It doesn't open that site.
+`main.py` runs in kweo's contained Python with the kweo library and this agent's own key, so `kweo.connect()` can open pages only on its sites. It opens Algolia's public HN API (`hn.algolia.com`) as a page and reads the JSON. `news.ycombinator.com` is listed because the links it hands back point there. It doesn't open that site. It asks for "click and type" only to close the tab it opened when it's done.
 
 Try it from the shell:
 
