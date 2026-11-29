@@ -1,0 +1,22 @@
+format: kweo-agent/1
+id: news-digest
+name: "News digest"
+version: "1.0.0"
+description: >-
+  A two-step workflow: the top stories on Google News right now, then the latest on a topic you choose
+  with a three-sentence catch-up. Same steps every run; put it on a schedule for a daily briefing.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/news-digest
+category: research
+sites: [news.google.com]
+permissions: [browse]
+inputs:
+  topic: { type: "string", default: "artificial intelligence", label: "Your topic" }
+  count: { type: "integer", default: 8, label: "Stories per list" }
+outputs:
+  top_stories: { type: "string" }
+  topic_news: { type: "string" }
+run:
+  workflow: workflow.yaml
+schedule: { cron: "0 7 * * *", enabled: false }

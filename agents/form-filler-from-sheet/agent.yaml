@@ -1,0 +1,42 @@
+format: kweo-agent/1
+id: form-filler-from-sheet
+name: "Google Form filler from a Sheet"
+version: "1.0.0"
+description: >-
+  Fills a Google Form from the rows of a Google Sheet, matching each column to the form question it
+  answers. By default it fills only the first row and leaves it for you to check before anything is
+  submitted.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/form-filler-from-sheet
+category: productivity
+sites: [docs.google.com]
+permissions: [browse, act]
+inputs:
+  sheet_url: { type: "string", required: true, label: "Google Sheet with the answers", description: "One row per response; the first row has the column names." }
+  form_url: { type: "string", required: true, label: "Google Form to fill" }
+  max_rows: { type: "integer", default: 5, label: "At most this many rows" }
+  submit: { type: "boolean", default: false, label: "Submit each response (otherwise fill one row and stop for you to check)" }
+outputs:
+  mapping: { type: "object" }
+  rows_done: { type: "integer" }
+  problems: { type: "array", items: { type: "object", properties: { row: { type: "integer" }, problem: { type: "string" } } } }
+run:
+  goal: >-
+    Open the sheet {{inputs.sheet_url}} and read it: the first row is the column names, each further row is one
+    response. Then open the form {{inputs.form_url}} and read its questions.
+
+    Match each form question to the column that answers it (by meaning, not just exact words) and record that as
+    mapping {question: column}. Questions with no matching column stay empty; required questions with no match go
+    in problems.
+
+    Submit setting: {{inputs.submit}}.
+
+    When it is false: fill the form with the FIRST data row only, do not click Submit, and stop, so the person can
+    check the filled form.
+
+    When it is true: for each data row (at most {{inputs.max_rows}}), fill the form, submit it, then use "Submit
+    another response" for the next row. If a row's value doesn't fit a question (not one of the choices, a bad
+    date), skip that row and add it to problems.
+
+    Only edit the form. Never edit the sheet, and don't change any settings.

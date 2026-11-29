@@ -1,0 +1,32 @@
+format: kweo-agent/1
+id: x-mentions-digest
+name: "X mentions digest"
+version: "1.0.0"
+description: >-
+  Reads your recent mentions on X (Twitter) and sorts them: questions that deserve a reply, nice
+  things people said, criticism worth reading, and spam — each with a link. It never likes, replies or
+  posts.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/x-mentions-digest
+category: social
+sites: [x.com]
+permissions: [browse]
+inputs:
+  max_items: { type: "integer", default: 30, label: "At most this many mentions" }
+outputs:
+  reply_to: { type: "array", items: { type: "object", properties: { who: { type: "string" }, text: { type: "string" }, url: { type: "string" }, why: { type: "string" } } } }
+  praise: { type: "array", items: { type: "object", properties: { who: { type: "string" }, text: { type: "string" }, url: { type: "string" } } } }
+  criticism: { type: "array", items: { type: "object", properties: { who: { type: "string" }, text: { type: "string" }, url: { type: "string" } } } }
+  spam_count: { type: "integer" }
+run:
+  goal: >-
+    Open https://x.com/notifications/mentions and read the newest {{inputs.max_items}} mentions (scroll if
+    needed): who, what they said, and the link to the post.
+
+    Sort them: reply_to (a real question or a request that deserves an answer — say why in a few words), praise,
+    criticism (fair or not — worth reading), and spam or bots (count only).
+
+    Do not like, repost, reply, follow, block, mute or post anything, and don't open direct messages.
+  start_url: https://x.com/notifications/mentions
+schedule: { cron: "0 18 * * *", enabled: false }

@@ -1,0 +1,41 @@
+format: kweo-agent/1
+id: research-brief
+name: "Research brief"
+version: "1.0.0"
+description: >-
+  Writes a short, sourced research brief on a topic from Wikipedia, arXiv and Google News: what it is,
+  the key facts, what changed recently, and open questions — with a link for every claim.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/research-brief
+category: research
+sites: [wikipedia.org, arxiv.org, news.google.com]
+permissions: [browse]
+inputs:
+  topic: { type: "string", required: true, label: "Topic" }
+  depth: { type: "enum", options: ["quick", "thorough"], default: "quick", label: "Depth" }
+  audience: { type: "string", default: "a smart non-expert", label: "Written for" }
+outputs:
+  summary: { type: "string" }
+  key_points: { type: "array", items: { type: "string" } }
+  recent: { type: "array", items: { type: "string" } }
+  open_questions: { type: "array", items: { type: "string" } }
+  sources: { type: "array", items: { type: "object", properties: { title: { type: "string" }, url: { type: "string" } } } }
+run:
+  goal: >-
+    Research "{{inputs.topic}}" for {{inputs.audience}}. Depth: {{inputs.depth}} (quick = about 3 sources,
+    thorough = 6–10).
+
+    1. Read the Wikipedia article on it (search at https://en.wikipedia.org/ if you need to) for the background
+    and key facts.
+
+    2. If it is a research topic, search https://arxiv.org/ for the most relevant recent papers and read their
+    abstracts.
+
+    3. Search https://news.google.com/ for what happened in the last few months and read the headlines and
+    snippets.
+
+    Write a summary (one paragraph), key_points (5–8, each a single sentence), recent (what changed lately, with
+    dates), and open_questions (what's unsettled or disputed). Every key point and recent item must come from a
+    page you actually read, and every page you used goes in sources. Say plainly when sources disagree. Don't sign
+    in anywhere.

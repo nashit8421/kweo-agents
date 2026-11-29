@@ -1,0 +1,22 @@
+format: kweo-agent/1
+id: hn-top-stories
+name: "Hacker News top stories"
+version: "1.0.0"
+description: >-
+  A small Python agent: the Hacker News front page ranked by points, with links and comment counts. It
+  reads Hacker News’ public search API through kweo, so it needs no account and no key.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/hn-top-stories
+category: research
+sites: [hn.algolia.com, news.ycombinator.com]
+permissions: [browse]
+inputs:
+  count: { type: "integer", default: 10, label: "How many stories" }
+  min_points: { type: "integer", default: 0, label: "Only stories with at least this many points" }
+outputs:
+  stories: { type: "array", items: { type: "object", properties: { title: { type: "string" }, url: { type: "string" }, points: { type: "integer" }, comments: { type: "integer" }, by: { type: "string" }, hn_url: { type: "string" } } } }
+run:
+  python: main.py
+  timeout_sec: 120
+test: { inputs: { count: 5 }, expect: ["stories"], timeout_sec: 240 }

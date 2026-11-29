@@ -1,0 +1,32 @@
+format: kweo-agent/1
+id: youtube-watch-later
+name: "YouTube Watch Later summary"
+version: "1.0.0"
+description: >-
+  Goes through your YouTube Watch Later list and tells you what is in it: each video’s length and a
+  one-line summary from its description and transcript, so you can decide what is worth your time.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/youtube-watch-later
+category: productivity
+sites: [youtube.com]
+permissions: [browse]
+inputs:
+  max_videos: { type: "integer", default: 10, label: "At most this many videos" }
+  summarize: { type: "boolean", default: true, label: "Open each video for a one-line summary (slower)" }
+outputs:
+  videos: { type: "array", items: { type: "object", properties: { title: { type: "string" }, channel: { type: "string" }, length: { type: "string" }, url: { type: "string" }, summary: { type: "string" } } } }
+  total_minutes: { type: "integer" }
+run:
+  goal: >-
+    Open https://www.youtube.com/playlist?list=WL (Watch Later) and read the first {{inputs.max_videos}} videos:
+    title, channel, length and link.
+
+    Summarize: {{inputs.summarize}}. When true, open each video's page, pause the video straight away if it starts
+    playing, and write a one-line summary from its description (and from the transcript, if "Show transcript" is
+    available). When false, leave summary empty.
+
+    Add up the lengths into total_minutes.
+
+    Do not remove videos from the list, like, subscribe, comment or change any setting.
+  start_url: https://www.youtube.com/playlist?list=WL

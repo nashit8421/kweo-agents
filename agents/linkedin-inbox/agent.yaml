@@ -1,0 +1,36 @@
+format: kweo-agent/1
+id: linkedin-inbox
+name: "LinkedIn inbox replies"
+version: "1.0.0"
+description: >-
+  Reads your unread LinkedIn messages and writes short, friendly replies in your style. By default it
+  only drafts them in the message box for you to check; it sends only if you turn sending on.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/linkedin-inbox
+category: social
+sites: [linkedin.com]
+permissions: [browse, act]
+inputs:
+  style: { type: "string", default: "short, warm and direct", label: "Reply style" }
+  max_threads: { type: "integer", default: 5, label: "At most this many conversations" }
+  send: { type: "boolean", default: false, label: "Send replies (otherwise leave them as drafts)" }
+outputs:
+  replied: { type: "array", items: { type: "object", properties: { name: { type: "string" }, reply: { type: "string" }, sent: { type: "boolean" } } } }
+  skipped: { type: "array", items: { type: "object", properties: { name: { type: "string" }, why: { type: "string" } } } }
+run:
+  goal: >-
+    Open https://www.linkedin.com/messaging/ and go through the unread conversations, newest first, at most
+    {{inputs.max_threads}}.
+
+    For each one, read the conversation and write a reply in this style: {{inputs.style}}. Keep it under 80 words,
+    answer what they actually asked, and never invent facts, commitments, prices or dates.
+
+    Send setting: {{inputs.send}}. When it is false, type the reply into the message box and leave it there unsent
+    — do not press Send or Enter. When it is true, send it.
+
+    Skip (and list with the reason) conversations that need a decision only the person can make: job offers,
+    money, meeting times, anything legal or personal. Skip sales pitches too.
+
+    Do not accept or ignore invitations, do not open profiles you don't need, and do not post anything.
+  start_url: https://www.linkedin.com/messaging/

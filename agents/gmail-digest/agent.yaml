@@ -1,0 +1,40 @@
+format: kweo-agent/1
+id: gmail-digest
+name: "Gmail morning digest"
+version: "1.0.0"
+description: >-
+  Reads your Gmail inbox list and gives you a short digest: what needs you today, what can wait, and
+  how much is noise. Read-only: it never opens, archives or marks anything.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/gmail-digest
+category: productivity
+sites: [mail.google.com]
+permissions: [browse]
+inputs:
+  hours: { type: "integer", default: 24, label: "Look back (hours)" }
+  max_items: { type: "integer", default: 40, label: "At most this many messages" }
+  skip_promotions: { type: "boolean", default: true, label: "Leave out promotions and newsletters" }
+outputs:
+  summary: { type: "string" }
+  needs_you: { type: "array", items: { type: "object", properties: { from: { type: "string" }, subject: { type: "string" }, why: { type: "string" } } } }
+  can_wait: { type: "array", items: { type: "object", properties: { from: { type: "string" }, subject: { type: "string" } } } }
+  noise_count: { type: "integer" }
+run:
+  goal: >-
+    Open https://mail.google.com/mail/u/0/#inbox and read the inbox LIST only — sender, subject, the preview
+    snippet and the time. Cover the messages from the last {{inputs.hours}} hours, at most {{inputs.max_items}} of
+    them; scroll the list if you need more.
+
+    Do not open any message, do not click archive, delete, star or mark-as-read, and do not follow links in
+    messages. Opening a message would mark it as read, so judge from the list.
+
+    Skip promotions and newsletters when this is true: {{inputs.skip_promotions}}.
+
+    Sort what you read into: needs_you (a person asking something, a deadline, a bill, a security alert — say why
+    in a few words), can_wait (real mail with nothing to do now) and noise (count only). Write a two-sentence
+    summary of the morning.
+
+    If Gmail asks you to sign in, stop and say the person needs to sign in to Gmail in kweo first.
+  start_url: https://mail.google.com/mail/u/0/#inbox
+schedule: { cron: "0 8 * * 1-5", enabled: false }

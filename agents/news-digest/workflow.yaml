@@ -1,0 +1,9 @@
+name: News digest
+description: The top headlines, then the news on one topic, from Google News.
+steps:
+  - task: "Open https://news.google.com/topstories and list the {{count}} most prominent top stories right now: the headline, the source and how long ago. Don't sign in or change any setting."
+    start_url: https://news.google.com/topstories
+    output_as: top_stories
+  - task: "Open https://news.google.com/search?q={{topic}} and list the {{count}} newest stories about {{topic}}: headline, source and how long ago. Then write three sentences on what is happening with {{topic}}, using only those headlines. Don't sign in or change any setting."
+    start_url: https://news.google.com/
+    output_as: topic_news

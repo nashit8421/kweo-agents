@@ -1,0 +1,36 @@
+format: kweo-agent/1
+id: price-watch
+name: "Price watch"
+version: "1.0.0"
+description: >-
+  Checks a product page on a major store and tells you the current price, whether it is in stock, and
+  whether it has dropped below your target. Run it daily on a schedule to catch a deal.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/price-watch
+category: shopping
+sites: [amazon.com, amazon.in, amazon.co.uk, amazon.de, ebay.com, bestbuy.com, walmart.com, target.com, flipkart.com]
+permissions: [browse]
+inputs:
+  product_url: { type: "string", required: true, label: "Product page", description: "The product’s page on one of the stores this agent lists." }
+  target_price: { type: "number", default: 0, label: "Tell me when it is at or below", description: "0 = just report the price." }
+outputs:
+  title: { type: "string" }
+  price: { type: "number" }
+  currency: { type: "string" }
+  in_stock: { type: "boolean" }
+  below_target: { type: "boolean" }
+  note: { type: "string" }
+run:
+  goal: >-
+    Open {{inputs.product_url}} and read the product's title, its current price (the price you would pay for one,
+    before shipping, from the main seller — not a used offer or a different size) and whether it is in stock.
+
+    Do not add anything to the cart, do not sign in, do not change the delivery address, and do not click "Buy".
+
+    The target is {{inputs.target_price}}. below_target is true only when the target is above 0 and the price is
+    at or below it. In note, mention anything that matters: a coupon on the page, a lightning deal timer, "only 2
+    left", or that the page asked for a postcode before showing a price.
+
+    If the address isn't a product page on one of your sites, say so and stop.
+schedule: { cron: "0 9 * * *", enabled: false }

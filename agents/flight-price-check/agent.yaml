@@ -1,0 +1,42 @@
+format: kweo-agent/1
+id: flight-price-check
+name: "Flight price check"
+version: "1.0.0"
+description: >-
+  Looks up a route on Google Flights and reports the cheapest options for your dates: price, airline,
+  times and stops, and whether it is under your budget. It never books anything.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/flight-price-check
+category: shopping
+sites: [www.google.com]
+permissions: [browse, act]
+inputs:
+  origin: { type: "string", required: true, label: "From (city or airport)" }
+  destination: { type: "string", required: true, label: "To (city or airport)" }
+  depart: { type: "string", required: true, label: "Departure date (YYYY-MM-DD)" }
+  return_date: { type: "string", default: "", label: "Return date (YYYY-MM-DD, empty = one way)" }
+  cabin: { type: "enum", options: ["economy", "premium economy", "business", "first"], default: "economy", label: "Cabin" }
+  max_price: { type: "number", default: 0, label: "Budget (0 = none)" }
+outputs:
+  cheapest: { type: "object", properties: { price: { type: "string" }, airline: { type: "string" }, depart: { type: "string" }, arrive: { type: "string" }, stops: { type: "integer" } } }
+  options: { type: "array", items: { type: "object", properties: { price: { type: "string" }, airline: { type: "string" }, depart: { type: "string" }, arrive: { type: "string" }, stops: { type: "integer" }, duration: { type: "string" } } } }
+  under_budget: { type: "boolean" }
+  price_insight: { type: "string" }
+run:
+  goal: >-
+    Open https://www.google.com/travel/flights and search: from {{inputs.origin}} to {{inputs.destination}},
+    departing {{inputs.depart}}, returning "{{inputs.return_date}}" (empty means one way), {{inputs.cabin}} cabin,
+    1 adult.
+
+    Read the results: the cheapest option and up to five of the best options (price, airline, departure and
+    arrival times, stops, duration). If Google shows a price insight ("prices are low/typical/high for your
+    search"), copy it.
+
+    under_budget is true only when the budget {{inputs.max_price}} is above 0 and the cheapest price is at or
+    below it.
+
+    Only type into the search form and read the results. Do not click through to an airline or travel agent, do
+    not sign in, and never start a booking.
+  start_url: https://www.google.com/travel/flights
+schedule: { cron: "0 7 * * *", enabled: false }

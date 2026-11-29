@@ -1,0 +1,37 @@
+format: kweo-agent/1
+id: job-application-helper
+name: "Job application helper"
+version: "1.0.0"
+description: >-
+  Reads a job posting (LinkedIn, Greenhouse, Lever or Ashby) and drafts a tailored cover letter and
+  answers to its application questions from the background you give it. It never applies for you.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/job-application-helper
+category: jobs
+sites: [linkedin.com, boards.greenhouse.io, job-boards.greenhouse.io, jobs.lever.co, jobs.ashbyhq.com]
+permissions: [browse]
+inputs:
+  job_url: { type: "string", required: true, label: "Job posting" }
+  about_me: { type: "string", default: "", label: "About you", description: "A few lines: your role, years of experience, strengths, what you want next." }
+  tone: { type: "enum", options: ["warm", "formal", "concise"], default: "warm", label: "Tone" }
+outputs:
+  role: { type: "string" }
+  company: { type: "string" }
+  must_haves: { type: "array", items: { type: "string" } }
+  fit_notes: { type: "string" }
+  cover_letter: { type: "string" }
+  answers: { type: "array", items: { type: "object", properties: { question: { type: "string" }, answer: { type: "string" } } } }
+run:
+  goal: >-
+    Open {{inputs.job_url}} and read the whole posting: role, company, location, the must-have requirements, the
+    nice-to-haves, and any application questions shown on the page.
+
+    The candidate says about themselves: "{{inputs.about_me}}".
+
+    Write: must_haves (the real requirements, short), fit_notes (where the candidate matches and where there's a
+    gap — honestly), a cover_letter of at most 250 words in a {{inputs.tone}} tone that uses only facts the
+    candidate gave (never invent experience, employers or numbers; where something is missing, write [add: …] for
+    them to fill in), and answers to the application questions shown on the page, the same way.
+
+    Do not click Apply, Easy Apply or Submit, do not fill in any form, and do not sign in.

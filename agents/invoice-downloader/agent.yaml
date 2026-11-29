@@ -1,0 +1,36 @@
+format: kweo-agent/1
+id: invoice-downloader
+name: "Amazon invoice downloader"
+version: "1.0.0"
+description: >-
+  Finds your Amazon orders from a given month and downloads the invoice for each, ready for your
+  accountant or expense report. It only opens order and invoice pages: it never buys, cancels or
+  returns anything.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/invoice-downloader
+category: finance
+sites: [amazon.com, amazon.in, amazon.co.uk, amazon.de]
+permissions: [browse, act]
+inputs:
+  store: { type: "enum", options: ["amazon.com", "amazon.in", "amazon.co.uk", "amazon.de"], default: "amazon.com", label: "Your Amazon store" }
+  month: { type: "string", required: true, label: "Month (YYYY-MM)", description: "Like 2026-10." }
+  max_orders: { type: "integer", default: 20, label: "At most this many orders" }
+outputs:
+  downloaded: { type: "array", items: { type: "object", properties: { order: { type: "string" }, date: { type: "string" }, total: { type: "string" }, file: { type: "string" } } } }
+  missing: { type: "array", items: { type: "object", properties: { order: { type: "string" }, why: { type: "string" } } } }
+run:
+  goal: >-
+    Open https://www.{{inputs.store}}/gp/css/order-history and find the orders placed in {{inputs.month}} (use the
+    time filter to pick that year, and page through the list). Handle at most {{inputs.max_orders}} orders.
+
+    For each order: open its invoice ("Invoice" or "View invoice" on the order) and download it — when it is a
+    PDF, download the file; when it is a printable page, save that page as a PDF. Note the order number, date,
+    total and the file name.
+
+    If an order has no invoice yet (still shipping, or sold by a seller who hasn't uploaded one), list it under
+    missing with the reason.
+
+    Only open order history, order details and invoice pages. Do not buy, cancel, return, review or reorder
+    anything, do not change addresses or payment methods, and do not open any other page. If Amazon asks you to
+    sign in or verify, stop and say so.

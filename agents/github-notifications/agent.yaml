@@ -1,0 +1,38 @@
+format: kweo-agent/1
+id: github-notifications
+name: "GitHub notifications triage"
+version: "1.0.0"
+description: >-
+  Reads your unread GitHub notifications and sorts them into needs-you (review requests, mentions,
+  failing checks on your PRs), FYI and noise, with a one-line reason each. It never marks anything as
+  read.
+author: { name: kweo, url: "https://kweo.ai" }
+license: Apache-2.0
+repository: https://github.com/nashit8421/kweo-agents/tree/main/agents/github-notifications
+category: dev
+sites: [github.com]
+permissions: [browse]
+inputs:
+  max_items: { type: "integer", default: 40, label: "At most this many notifications" }
+  focus: { type: "string", default: "", label: "Focus on these repos (optional)", description: "Comma-separated owner/repo names; empty = all." }
+outputs:
+  needs_you: { type: "array", items: { type: "object", properties: { title: { type: "string" }, repo: { type: "string" }, reason: { type: "string" }, url: { type: "string" } } } }
+  fyi: { type: "array", items: { type: "object", properties: { title: { type: "string" }, repo: { type: "string" }, url: { type: "string" } } } }
+  noise_count: { type: "integer" }
+run:
+  goal: >-
+    Open https://github.com/notifications (the unread inbox) and read the newest {{inputs.max_items}}
+    notifications: the title, the repository, the reason GitHub gives (review requested, mention, assign, author,
+    CI activity, subscribed…) and the link.
+
+    Focus repositories: "{{inputs.focus}}" — when this is not empty, leave out notifications from other
+    repositories.
+
+    Sort them: needs_you = someone asked for the person's review, mentioned them, assigned them, or checks failed
+    on their own pull request; fyi = activity they may want to know about; noise = everything else (count only).
+    Give each needs_you item a reason in a few words.
+
+    Do not click "Done", "Mark as read", "Unsubscribe" or anything that changes a notification. Do not open pull
+    requests unless the list doesn't say enough.
+  start_url: https://github.com/notifications
+schedule: { cron: "30 8 * * 1-5", enabled: false }
